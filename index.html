@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据可视化展示</title>
+    <script src="https://cdn.jsdelivr.net/npm/plotly.js@2.26.0/dist/plotly.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+        
+        .visualization-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .viz-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .viz-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .viz-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+        
+        .viz-description {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            position: relative;
+        }
+        
+        .full-width-card {
+            grid-column: 1 / -1;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .visualization-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+        
+        .star {
+            animation: twinkle 1.5s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 数据可视化展示平台</h1>
+            <p class="subtitle">基于 matplotlib 3D图表、动画和地图可视化的现代Web实现</p>
+        </header>
+        
+        <main>
+            <section class="visualization-grid">
+                <!-- 3D散点图 -->
+                <div class="viz-card">
+                    <h2 class="viz-title">🌟 3D散点图 - 星空效果</h2>
+                    <p class="viz-description">模拟原始Jupyter notebook中的三维空间星星分布，不同高度的星星呈现不同颜色</p>
+                    <div class="chart-container" id="stars3d"></div>
+                    <div class="controls">
+                        <button class="btn" onclick="animateStars()">🌟 重新生成星星</button>
+                        <button class="btn" onclick="rotate3D()">🔄 旋转视角</button>
+                    </div>
+                </div>
+                
+                <!-- 3D曲面图 -->
+                <div class="viz-card">
+                    <h2 class="viz-title">🌊 3D曲面图</h2>
+                    <p class="viz-description">基于正弦函数的3D曲面，展示复杂的数学函数可视化效果</p>
+                    <div class="chart-container" id="surface3d"></div>
+                    <div class="controls">
+                        <button class="btn" onclick="updateSurface()">🔄 更新曲面</button>
+                        <button class="btn" onclick="changeColorMap()">🎨 切换配色</button>
+                    </div>
+                </div>
+                
+                <!-- 动态折线图 -->
+                <div class="viz-card">
+                    <h2 class="viz-title">📈 动态正弦波</h2>
+                    <p class="viz-description">实时动画展示正弦波的动态变化，模拟matplotlib的动画效果</p>
+                    <div class="chart-container">
+                        <canvas id="animatedChart"></canvas>
+                    </div>
+                    <div class="controls">
+                        <button class="btn" onclick="toggleAnimation()">⏯️ 播放/暂停</button>
+                        <button class="btn" onclick="changeSpeed()">⚡ 调整速度</button>
+                    </div>
+                </div>
+                
+                <!-- 统计图表 -->
+                <div class="viz-card">
+                    <h2 class="viz-title">📊 多维数据统计</h2>
+                    <p class="viz-description">综合展示柱状图、折线图和雷达图的多维度数据分析</p>
+                    <div class="chart-container">
+                        <canvas id="statsChart"></canvas>
+                    </div>
+                    <div class="controls">
+                        <button class="btn" onclick="changeChartType()">📊 切换图表类型</button>
+                        <button class="btn" onclick="randomizeData()">🎲 随机数据</button>
+                    </div>
+                </div>
+                
+                <!-- 地图可视化 -->
+                <div class="viz-card full-width-card">
+                    <h2 class="viz-title">🗺️ 地理数据可视化</h2>
+                    <p class="viz-description">展示地理位置相关的人口分布数据，使用现代地图技术实现</p>
+                    <div class="chart-container" id="mapViz"></div>
+                    <div class="controls">
+                        <button class="btn" onclick="updateMapData()">🔄 更新数据</button>
+                        <button class="btn" onclick="changeMapView()">🗺️ 切换视图</button>
+                        <button class="btn" onclick="toggleHeatmap()">🌡️ 热力图模式</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer>
+            <p>🚀 使用现代Web技术实现的交互式数据可视化平台</p>
+            <p>基于 Plotly.js、Chart.js 和现代前端技术栈</p>
+        </footer>
+    </div>
+
+    <script>
+        // 全局变量
+        let animationId;
+        let isAnimating = true;
+        let animationSpeed = 1;
+        let currentColorMap = 0;
+        let currentChartType = 'bar';
+        let heatmapMode = false;
+        
+        // 颜色映射方案
+        const colorMaps = [
+            'Viridis',
+            'Plasma', 
+            'Hot',
+            'Cool',
+            'Rainbow'
+        ];
+        
+        // 初始化3D散点图
+        function init3DStars() {
+            const n = 30;
+            const x = Array.from({length: n}, () => Math.random() * 40);
+            const y = Array.from({length: n}, () => Math.random() * 40);
+            const z = Array.from({length: n}, () => Math.random() * 40);
+            
+            const colors = z.map(zz => {
+                if (zz < 10) return 'yellow';
+                if (zz < 20) return '#C71585';
+                return '#008B8B';
+            });
+            
+            const trace = {
+                x: x,
+                y: y,
+                z: z,
+                mode: 'markers',
+                marker: {
+                    size: 12,
+                    color: colors,
+                    symbol: 'star',
+                    line: {
+                        color: 'black',
+                        width: 1
+                    }
+                },
+                type: 'scatter3d',
+                name: '3D星星'
+            };
+            
+            const layout = {
+                title: '',
+                scene: {
+                    xaxis: {title: 'X轴'},
+                    yaxis: {title: 'Y轴'},
+                    zaxis: {title: 'Z轴'},
+                    camera: {
+                        eye: {x: 1.5, y: 1.5, z: 1.5}
+                    }
+                },
+                margin: {l: 0, r: 0, t: 0, b: 0},
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+            
+            Plotly.newPlot('stars3d', [trace], layout, {responsive: true});
+        }
+        
+        // 初始化3D曲面图
+        function init3DSurface() {
+            const size = 40;
+            const x = [];
+            const y = [];
+            const z = [];
+            
+            for (let i = 0; i < size; i++) {
+                x[i] = [];
+                y[i] = [];
+                z[i] = [];
+                for (let j = 0; j < size; j++) {
+                    const xVal = -5 + i * 0.25;
+                    const yVal = -5 + j * 0.25;
+                    x[i][j] = xVal;
+                    y[i][j] = yVal;
+                    const r = Math.sqrt(xVal * xVal + yVal * yVal);
+                    z[i][j] = Math.sin(r);
+                }
+            }
+            
+            const trace = {
+                x: x[0],
+                y: y.map(row => row[0]),
+                z: z,
+                type: 'surface',
+                colorscale: 'Viridis',
+                showscale: true
+            };
+            
+            const layout = {
+                title: '',
+                scene: {
+                    xaxis: {title: 'X轴'},
+                    yaxis: {title: 'Y轴'},
+                    zaxis: {title: 'Z轴'},
+                    zaxis: {range: [-1.01, 1.01]}
+                },
+                margin: {l: 0, r: 0, t: 0, b: 0},
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+            
+            Plotly.newPlot('surface3d', [trace], layout, {responsive: true});
+        }
+        
+        // 初始化动画图表
+        function initAnimatedChart() {
+            const ctx = document.getElementById('animatedChart').getContext('2d');
+            const x = [];
+            for (let i = 0; i <= 2 * Math.PI; i += 0.01) {
+                x.push(i);
+            }
+            
+            window.animatedChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: x,
+                    datasets: [{
+                        label: '正弦波',
+                        data: x.map(val => Math.sin(val)),
+                        borderColor: 'rgb(102, 126, 234)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 0
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'X'
+                            }
+                        },
+                        y: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Y'
+                            },
+                            min: -1.5,
+                            max: 1.5
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 动画函数
+        function animate() {
+            if (!isAnimating) return;
+            
+            const chart = window.animatedChart;
+            const time = Date.now() / 1000 * animationSpeed;
+            
+            chart.data.datasets[0].data = chart.data.labels.map(x => Math.sin(x + time));
+            chart.update('none');
+            
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        // 初始化统计图表
+        function initStatsChart() {
+            const ctx = document.getElementById('statsChart').getContext('2d');
+            
+            window.statsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['数据1', '数据2', '数据3', '数据4', '数据5', '数据6'],
+                    datasets: [{
+                        label: '数据集A',
+                        data: [12, 19, 3, 5, 2, 3],
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: '数据集B',
+                        data: [5, 10, 15, 8, 12, 6],
+                        backgroundColor: 'rgba(118, 75, 162, 0.8)',
+                        borderColor: 'rgba(118, 75, 162, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 初始化地图可视化
+        function initMapViz() {
+            const cities = [
+                {name: '北京', lat: 39.9042, lon: 116.4074, pop: 2154},
+                {name: '上海', lat: 31.2304, lon: 121.4737, pop: 2428},
+                {name: '广州', lat: 23.1291, lon: 113.2644, pop: 1530},
+                {name: '深圳', lat: 22.5431, lon: 114.0579, pop: 1303},
+                {name: '成都', lat: 30.5728, lon: 104.0668, pop: 1658},
+                {name: '杭州', lat: 30.2741, lon: 120.1551, pop: 1036},
+                {name: '武汉', lat: 30.5928, lon: 114.3055, pop: 1121},
+                {name: '西安', lat: 34.3416, lon: 108.9398, pop: 1000}
+            ];
+            
+            const trace = {
+                type: 'scattergeo',
+                locationmode: 'geojson-id',
+                lat: cities.map(c => c.lat),
+                lon: cities.map(c => c.lon),
+                text: cities.map(c => `${c.name}<br>人口: ${c.pop}万`),
+                mode: 'markers',
+                marker: {
+                    size: cities.map(c => Math.sqrt(c.pop / 10)),
+                    color: cities.map(c => c.pop),
+                    colorscale: 'Viridis',
+                    showscale: true,
+                    colorbar: {
+                        title: '人口(万)'
+                    }
+                }
+            };
+            
+            const layout = {
+                title: '',
+                geo: {
+                    scope: 'asia',
+                    projection: {type: 'natural earth'},
+                    showland: true,
+                    landcolor: 'rgb(217, 217, 217)',
+                    countrycolor: 'rgb(204, 204, 204)',
+                    lataxis: {range: [15, 55]},
+                    lonaxis: {range: [70, 140]}
+                },
+                margin: {l: 0, r: 0, t: 0, b: 0},
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+            
+            Plotly.newPlot('mapViz', [trace], layout, {responsive: true});
+        }
+        
+        // 控制函数
+        function animateStars() {
+            init3DStars();
+        }
+        
+        function rotate3D() {
+            Plotly.restyle('stars3d', {
+                'scene.camera': {
+                    eye: {
+                        x: Math.random() * 2,
+                        y: Math.random() * 2,
+                        z: Math.random() * 2
+                    }
+                }
+            });
+        }
+        
+        function updateSurface() {
+            const size = 40;
+            const x = [];
+            const y = [];
+            const z = [];
+            
+            for (let i = 0; i < size; i++) {
+                x[i] = [];
+                y[i] = [];
+                z[i] = [];
+                for (let j = 0; j < size; j++) {
+                    const xVal = -5 + i * 0.25;
+                    const yVal = -5 + j * 0.25;
+                    x[i][j] = xVal;
+                    y[i][j] = yVal;
+                    const r = Math.sqrt(xVal * xVal + yVal * yVal);
+                    z[i][j] = Math.sin(r + Math.random() * 0.5);
+                }
+            }
+            
+            Plotly.restyle('surface3d', {
+                z: [z],
+                colorscale: [colorMaps[currentColorMap]]
+            });
+        }
+        
+        function changeColorMap() {
+            currentColorMap = (currentColorMap + 1) % colorMaps.length;
+            updateSurface();
+        }
+        
+        function toggleAnimation() {
+            isAnimating = !isAnimating;
+            if (isAnimating) {
+                animate();
+            }
+        }
+        
+        function changeSpeed() {
+            animationSpeed = animationSpeed === 1 ? 2 : animationSpeed === 2 ? 0.5 : 1;
+        }
+        
+        function changeChartType() {
+            const types = ['bar', 'line', 'radar', 'doughnut', 'polarArea'];
+            const currentIndex = types.indexOf(currentChartType);
+            currentChartType = types[(currentIndex + 1) % types.length];
+            
+            window.statsChart.config.type = currentChartType;
+            window.statsChart.update();
+        }
+        
+        function randomizeData() {
+            const datasets = window.statsChart.data.datasets;
+            datasets.forEach(dataset => {
+                dataset.data = dataset.data.map(() => Math.floor(Math.random() * 20));
+            });
+            window.statsChart.update();
+        }
+        
+        function updateMapData() {
+            initMapViz();
+        }
+        
+        function changeMapView() {
+            const projections = ['natural earth', 'mercator', 'orthographic', 'stereographic'];
+            const randomProjection = projections[Math.floor(Math.random() * projections.length)];
+            
+            Plotly.restyle('mapViz', {
+                'geo.projection.type': [randomProjection]
+            });
+        }
+        
+        function toggleHeatmap() {
+            heatmapMode = !heatmapMode;
+            // 这里可以添加热力图逻辑
+            alert('热力图功能开发中...');
+        }
+        
+        // 页面加载完成后初始化所有图表
+        window.addEventListener('DOMContentLoaded', function() {
+            init3DStars();
+            init3DSurface();
+            initAnimatedChart();
+            initStatsChart();
+            initMapViz();
+            animate();
+        });
+        
+        // 响应式处理
+        window.addEventListener('resize', function() {
+            Plotly.Plots.resize('stars3d');
+            Plotly.Plots.resize('surface3d');
+            Plotly.Plots.resize('mapViz');
+        });
+    </script>
+</body>
+</html>
